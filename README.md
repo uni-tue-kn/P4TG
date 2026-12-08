@@ -1,60 +1,84 @@
-<div align="center">
-  <img src="./docs/img/logo.png" alt="P4TG Logo" width="200"/>
+<p align="center">
+  <img src="docs/img/logo.png" alt="P4TG logo" width="200">
+</p>
 
-  <h2>P4TG: Traffic Generation for Ethernet/IP Networks</h2>
+<h1 align="center">P4TG</h1>
+
+<p align="center">
+  Traffic generation for Ethernet/IP networks at up to 4 Tb/s, measured in the data plane of the Intel Tofino™ ASIC.
+</p>
+
+<div align="center">
 
   ![License](https://img.shields.io/badge/licence-Apache%202.0-blue)
   ![Language](https://img.shields.io/badge/lang-rust-darkred)
   ![Built with P4](https://img.shields.io/badge/built%20with-P4-orange)
   ![Version](https://img.shields.io/badge/v-2.8.5-yellow)
   [![Tests](https://github.com/uni-tue-kn/P4TG/actions/workflows/tests.yml/badge.svg)](https://github.com/uni-tue-kn/P4TG/actions/workflows/tests.yml)
+
 </div>
 
+<p align="center">
+  <img src="docs/img/screenshots/dashboard.png" alt="Dashboard with sine and triangle traffic patterns on two 100 Gb/s ports" width="1100">
+</p>
+
+## Generate, Measure, Automate
+
+- **Generate up to 1 Tb/s** on Tofino 1 and **4 Tb/s** on Tofino 2, on 400G ports or channelized down to 10G.
+- **Shape traffic** with CBR, Mpps, Poisson, IMIX, and line-rate patterns such as sine, square, or flashcrowd.
+- **Customize headers** from Ethernet and IPv4/IPv6 to VLAN, QinQ, MPLS, VxLAN, GTP-U, and SRv6.
+- **Measure in the data plane**: rates, loss and reordering, RTT and IAT histograms with percentiles, frame types and sizes.
+- **Automate** with the REST API, multi-test runs, RFC2544 profiles, PDF/JSON reports, and Python scripts.
+
+<table>
+  <tr>
+    <td><img src="docs/img/screenshots/packet-loss.png" alt="Packet loss on a 40 Gb/s port overloaded by a sine traffic pattern"></td>
+    <td><img src="docs/img/screenshots/rtt-histogram.png" alt="RTT histogram of 50 Gb/s traffic with p25, p50, p75, and p90 markers"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Packet loss and reordering</strong></td>
+    <td align="center"><strong>RTT histograms and percentiles</strong></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/screenshots/settings.png" alt="Streams with traffic patterns, VLAN, QinQ, and MPLS encapsulation, and the RX port mapping"></td>
+    <td><img src="docs/img/screenshots/stream-settings.png" alt="Stream settings with QinQ tags and IPv4 addresses with randomization masks"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Streams, patterns, and encapsulation</strong></td>
+    <td align="center"><strong>Stream headers and IP randomization</strong></td>
+  </tr>
+</table>
+
+<details>
+  <summary><strong>More screenshots</strong></summary>
+  <br>
+  <img src="docs/img/screenshots/ports.png" alt="Port configuration with 100G ports and a 4x10G breakout">
+  <p align="center"><strong>Ports, breakout, FEC, auto-negotiation, and ARP</strong></p>
+  <img src="docs/img/screenshots/dashboard-dark.png" alt="Dashboard in dark mode">
+  <p align="center"><strong>Dark mode</strong></p>
+</details>
+
+_The dashboard shows sine and triangle patterns on a 100 Gb/s loopback. The packet-loss view shows a 40 Gb/s port overloaded by a sine pattern peaking at 70 Gb/s, and the RTT histogram shows 50 Gb/s of 1518-byte frames on a link with about 10 ms RTT._
+
+[Installation](#installation) · [Configuration](#configuration) · [Test Automation](#test-automation) · [Update Guide](#update-guide) · [REST API](https://uni-tue-kn.github.io/P4TG/) · [Changelog](docs/CHANGELOG.md) · [Cite](#cite)
+
 ---
 
-## 📑 Table of Contents
-- [📑 Table of Contents](#-table-of-contents)
-- [📝 Overview](#-overview)
-  - [Traffic Generation](#traffic-generation)
-  - [Statistics](#statistics)
-  - [Version Highlights](#version-highlights)
-  - [Features](#features)
-- [🚀 Installation \& Quick Start](#-installation--quick-start)
-  - [Quick Start](#quick-start)
-  - [Configuration](#configuration)
-    - [Configuration Options](#configuration-options)
-    - [Channelization](#channelization)
-    - [64-port Tofino](#64-port-tofino)
-- [🤖 Test Automation](#-test-automation)
-- [🔄 Update Guide](#-update-guide)
-  - [Manually](#manually)
-- [📚 Documentation](#-documentation)
-- [🛠️ Development](#️-development)
-- [🖼️ Preview](#️-preview)
-- [🏢 Who's Using P4TG](#-whos-using-p4tg)
-- [📖 Cite](#-cite)
-
----
-
-## 📝 Overview
+## Overview
 
 **P4TG (P4-based Traffic Generator)** is a programmable traffic generator built on the **Intel Tofino™ ASIC**.  
 It enables reproducible experiments with Ethernet/IP traffic at high data rates while providing precise in-data-plane measurements.  
 P4TG combines a **P4 data plane program**, a **Rust-based control plane**, and a **React-based configuration GUI**.
 
-<div align="center">
-    <img src="docs/img/architecture.png" alt="P4TG Architecture" width="300" style="border-radius:10px; border:1px solid #000;"/>
-</div>
+<p align="center">
+  <img src="docs/img/architecture.png" alt="P4TG architecture: manual testing uses the front end and test automation uses the REST API (port 8000) of the controller, both in a Docker image; the controller talks gRPC (port 50052) to the P4 data plane on the Tofino switch, which generates test traffic, sends it through the device under test, and measures it on return" width="900">
+</p>
 
----
-
-📖 Related publications:  
+Related publications:
 - [P4TG: 1 Tb/s Traffic Generation for Ethernet/IP Networks](https://ieeexplore.ieee.org/document/10048513) (v1.0.0)  
 - [Enhancements to P4TG: Protocols, Performance, and Automation](https://publikationen.uni-tuebingen.de/xmlui/handle/10900/163776) (v2.3.2)
 - [Enhancements to P4TG: Histogram-Based RTT Monitoring in the Data Plane](https://doi.org/10.14279/depositonce-24399) (v2.4.0)
 - [High-Speed Generation of Periodic Traffic Patterns on P4TG for DDoS and Burst-Load Evaluation](https://ieeexplore.ieee.org/abstract/document/11603500) (v2.7.1)
-
----
 
 ### Traffic Generation
 - **Tofino 1:** Up to **1 Tb/s** across 10 × 100 Gb/s ports, or 40 × 10/25 Gb/s
@@ -70,7 +94,7 @@ Generated packet headers can be fully customized, including:
 - VxLAN
 - SRv6 (up to 3 SIDs, Tofino2 only)
 
-### Statistics
+### Measurements
 
 Traffic may be looped back (directly or through other equipment) to measure:
 - TX/RX rates
@@ -83,19 +107,15 @@ Traffic may be looped back (directly or through other equipment) to measure:
 
 directly in the data plane to ensure accurate results.
 
----
-
 ### Version Highlights
 
-<div align="center">
-    <img src="docs/img/timeline.png" alt="P4TG Architecture" width="800" style="border-radius:10px; border:1px solid #000;"/>
-</div>
+<p align="center">
+  <img src="docs/img/timeline.png" alt="P4TG version timeline" width="800">
+</p>
 
 See the full [Changelog](./docs/CHANGELOG.md).
 
----
-
-### Features
+### Feature Status
 
 | Feature                                       | Status         |
 | --------------------------------------------- | -------------- |
@@ -116,7 +136,7 @@ See the full [Changelog](./docs/CHANGELOG.md).
 | NDP                                           | ⏳ Planned      |
 | NETCONF                                       | ⏳ Planned      |
 
-## 🚀 Installation & Quick Start
+## Installation
 
 P4TG requires a fully set up bf-SDE with `$SDE` and `$SDE_INSTALL` environment variables set. These are the only mandatory settings used by `p4tg.sh`; `P4TG_DIR` is normally detected automatically from the script location.
 A detailed installation guide for the Intel SDE and P4TG can be found [here](./docs/INSTALL.md).
@@ -270,7 +290,7 @@ This uses front panel port 49 as a port for traffic generation and port 50 and 5
 
 ---
 
-## 🤖 Test Automation
+## Test Automation
 
 Automation scripts in [p4tg_test_automation](p4tg_test_automation/):
 
@@ -285,7 +305,7 @@ See [README](p4tg_test_automation/README.md) for details.
 
 ---
 
-## 🔄 Update Guide
+## Update Guide
 Run `sudo -E p4tg.sh update`.
 
 The update keeps the selected stable/nightly channel. In an interactive terminal it asks whether to restart a previously running stack (default: yes), or whether to start a previously stopped stack (default: no). Noninteractive updates automatically restart a running stack and leave a stopped stack stopped. Use `--nightly` or `--stable` to switch channels during the update.
@@ -301,28 +321,20 @@ The update keeps the selected stable/nightly channel. In an interactive terminal
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 - REST-API docs: [P4TG API Docs](https://uni-tue-kn.github.io/P4TG/)  
 - Or via controller: `/api/docs`
 
 ---
 
-## 🛠️ Development
+## Development
 
 For development instructions, please see [here](./docs/DEVELOPMENT.md)
 
-## 🖼️ Preview
-
-<img src="docs/img/preview.png" alt="Preview 1" width="600" style="border-radius:10px; border:1px solid #000;"/>
-<img src="docs/img/preview-2.png" alt="Preview 2" width="600" style="border-radius:10px; border:1px solid #000;"/>
-<img src="docs/img/preview-3.png" alt="Preview 3" width="600" style="border-radius:10px; border:1px solid #000;"/>
-<img src="docs/img/preview-4.png" alt="Preview 4" width="600" style="border-radius:10px; border:1px solid #000;"/>
-<img src="docs/img/preview-5.png" alt="Preview 5" width="600" style="border-radius:10px; border:1px solid #000;"/>
-
 ---
 
-## 🏢 Who's Using P4TG
+## Who's Using P4TG
 
 <div align="center">
   <a href="#"><img src="docs/img/logos/airbus.png" alt="Airbus" height="80"/></a>
@@ -341,11 +353,12 @@ For development instructions, please see [here](./docs/DEVELOPMENT.md)
 
 ---
 
-## 📖 Cite
+## Cite
 If you use P4TG in any of your publications, please cite the following papers:
 1. S. Lindner, Marco Häberle, and M. Menth: [P4TG: 1 Tb/s Traffic Generation for Ethernet/IP Networks](https://ieeexplore.ieee.org/abstract/document/10048513), in IEEE Access, vol. 11, p. 17525 – 17535, Feb. 2023, IEEE
 2. F. Ihle, E. Zink, S. Lindner, and M. Menth: [Enhancements to P4TG: Protocols, Performance, and Automation](https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/163776/4th_kuvs_fg_netsoft_11.pdf), in KuVS Workshop on Network Softwarization (KuVS NetSoft), online, Apr. 2025
-3. F. Ihle, E. Zink, M. Menth: [Enhancements to P4TG: Histogram-Based RTT Monitoring in the Data Plane](https://doi.org/10.14279/depositonce-24399), in Workshop on Resilient Networks and Systems (ReNeSys), Jul. 2025, Ilmenau, Germany
+3. F. Ihle, E. Zink, M. Menth: [Enhancements to P4TG: Histogram-Based RTT Monitoring in the Data Plane](https://doi.org/10.14279/depositonce-24399), in Workshop on Resilient Networks and Systems (ReNeSys), Sept. 2025, Ilmenau, Germany
+4. F. Ihle, E. Zink, and M. Menth: [High-Speed Generation of Periodic Traffic Patterns on P4TG for DDoS and Burst-Load Evaluation](https://doi.org/10.1109/NetSoft70012.2026.11603500), in IEEE 12th International Conference on Network Softwarization (NetSoft), p. 55 – 63, Jun. 2026, Berlin, Germany
 
 ```tex
 @article{LiHae23,
