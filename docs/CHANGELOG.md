@@ -1,10 +1,14 @@
 # Changelog 
 
 ## Unreleased
+
+## v2.8.6 — 2026-12-08
 ### Changes
+- Update deps and readme ([#81](https://github.com/uni-tue-kn/P4TG/pull/81))
 - Updated dependencies: the PDF report library printpdf to 0.13, react-chartjs-2 to 6.0 with Chart.js 4.6, and the Rust toolchain of the controller image to 1.100, plus minor and patch
 updates of the controller, web interface, test, and CI dependencies.
 - Refreshed the README with current screenshots and a new architecture diagram.
+
 
 
 ## v2.8.5 — 2026-11-10
