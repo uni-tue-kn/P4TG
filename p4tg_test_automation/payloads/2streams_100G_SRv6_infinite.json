@@ -91,16 +91,30 @@
 		"iat_histogram_config": {
 			"1": {
 				"0": {
-					"num_bins": 200,
+					"num_bins": 1024,
 					"min": 0,
-					"max": 200
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
 				}
 			},
 			"2": {
 				"0": {
-					"num_bins": 200,
+					"num_bins": 1024,
 					"min": 0,
-					"max": 200
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
 				}
 			}
 		},

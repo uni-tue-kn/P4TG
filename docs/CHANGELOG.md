@@ -1,6 +1,8 @@
 # Changelog 
 
 ## Unreleased
+### Bug fixes
+- Fix missing histogram config examples for test automation
 
 ## v2.8.6 — 2026-12-08
 ### Changes

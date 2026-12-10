@@ -124,25 +124,277 @@
 			}
 		},
 		"duration": 15,
-		"rtt_histogram_config": {},
-		"iat_histogram_config": {
+		"rtt_histogram_config": {
 			"1": {
 				"0": {
-					"num_bins": 200,
+					"num_bins": 1024,
 					"min": 0,
-					"max": 200,
-					"percentiles": null
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
 				}
 			},
 			"2": {
 				"0": {
-					"num_bins": 200,
+					"num_bins": 1024,
+					"min": 2048,
+					"max": 3072,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
+				}
+			}
+		},
+		"iat_histogram_config": {
+			"1": {
+				"0": {
+					"num_bins": 1024,
 					"min": 0,
-					"max": 200,
-					"percentiles": null
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
+				}
+			},
+			"2": {
+				"0": {
+					"num_bins": 1024,
+					"min": 0,
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
 				}
 			}
 		},
 		"name": "Test 1"
+	},
+	{
+		"mode": 1,
+		"stream_settings": [
+			{
+				"port": 1,
+				"channel": 0,
+				"stream_id": 1,
+				"mpls_stack": [
+					{
+						"label": 20,
+						"tc": 0,
+						"ttl": 64
+					},
+					{
+						"label": 20,
+						"tc": 0,
+						"ttl": 64
+					},
+					{
+						"label": 20,
+						"tc": 0,
+						"ttl": 64
+					}
+				],
+				"ethernet": {
+					"eth_src": "32:D5:42:2A:F6:92",
+					"eth_dst": "81:E7:9D:E3:AD:47"
+				},
+				"ip": {
+					"ip_src": "192.168.178.10",
+					"ip_dst": "192.168.178.11",
+					"ip_tos": 0,
+					"ip_src_mask": "0.0.0.0",
+					"ip_dst_mask": "0.0.0.0"
+				},
+				"active": true
+			},
+			{
+				"port": 2,
+				"channel": 0,
+				"stream_id": 2,
+				"ethernet": {
+					"eth_src": "32:D5:42:2A:F6:92",
+					"eth_dst": "81:E7:9D:E3:AD:47"
+				},
+				"ip": {
+					"ip_src": "192.168.178.10",
+					"ip_dst": "192.168.178.11",
+					"ip_tos": 0,
+					"ip_src_mask": "0.0.0.0",
+					"ip_dst_mask": "0.0.0.0"
+				},
+				"active": true,
+				"vxlan": {
+					"eth_src": "32:D5:42:2A:F6:92",
+					"eth_dst": "81:E7:9D:E3:AD:47",
+					"ip_src": "192.168.178.10",
+					"ip_dst": "192.168.178.11",
+					"ip_tos": 0,
+					"udp_source": 49152,
+					"vni": 1
+				}
+			},
+			{
+				"port": 1,
+				"channel": 0,
+				"stream_id": 3,
+				"srv6_base_header": {
+					"ipv6_src": "ff80::",
+					"ipv6_dst": "ff80::",
+					"ipv6_traffic_class": 0,
+					"ipv6_src_mask": "::",
+					"ipv6_dst_mask": "::",
+					"ipv6_flow_label": 0
+				},
+				"sid_list": [
+					"fe80::",
+					"fe80::"
+				],
+				"ethernet": {
+					"eth_src": "32:D5:42:2A:F6:92",
+					"eth_dst": "81:E7:9D:E3:AD:47"
+				},
+				"ipv6": {
+					"ipv6_src": "ff80::",
+					"ipv6_dst": "ff80::",
+					"ipv6_traffic_class": 0,
+					"ipv6_src_mask": "::",
+					"ipv6_dst_mask": "::",
+					"ipv6_flow_label": 0
+				},
+				"active": true
+			}
+		],
+		"streams": [
+			{
+				"stream_id": 1,
+				"app_id": 1,
+				"frame_size": 128,
+				"encapsulation": 3,
+				"number_of_lse": 3,
+				"traffic_rate": 50,
+				"burst": 100,
+				"batches": true,
+				"vxlan": false,
+				"gtpu": false,
+				"ip_version": 4,
+				"number_of_srv6_sids": 0,
+				"srv6_ip_tunneling": true,
+				"unit": 0,
+				"pattern": null
+			},
+			{
+				"stream_id": 2,
+				"app_id": 2,
+				"frame_size": 512,
+				"encapsulation": 0,
+				"number_of_lse": 0,
+				"traffic_rate": 30,
+				"burst": 1,
+				"batches": true,
+				"vxlan": true,
+				"gtpu": false,
+				"ip_version": 4,
+				"number_of_srv6_sids": 0,
+				"srv6_ip_tunneling": true,
+				"unit": 0,
+				"pattern": null
+			},
+			{
+				"stream_id": 3,
+				"app_id": 3,
+				"frame_size": 1280,
+				"encapsulation": 4,
+				"number_of_lse": 0,
+				"traffic_rate": 20,
+				"burst": 100,
+				"batches": true,
+				"vxlan": false,
+				"gtpu": false,
+				"ip_version": 6,
+				"number_of_srv6_sids": 2,
+				"srv6_ip_tunneling": true,
+				"unit": 0,
+				"pattern": null
+			}
+		],
+		"port_tx_rx_mapping": {
+			"1": {
+				"0": {
+					"port": 2,
+					"channel": 0
+				}
+			}
+		},
+		"duration": 15,
+		"rtt_histogram_config": {
+			"2": {
+				"0": {
+					"num_bins": 1024,
+					"min": 0,
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					],
+					"stream_groups": {
+						"aggregate": [],
+						"separate": [
+							1,
+							3
+						]
+					}
+				}
+			}
+		},
+		"iat_histogram_config": {
+			"1": {
+				"0": {
+					"num_bins": 1024,
+					"min": 0,
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
+				}
+			},
+			"2": {
+				"0": {
+					"num_bins": 1024,
+					"min": 0,
+					"max": 4096,
+					"percentiles": [
+						0.25,
+						0.5,
+						0.75,
+						0.9,
+						0.99
+					]
+				}
+			}
+		},
+		"name": "Test 2"
 	}
 ]

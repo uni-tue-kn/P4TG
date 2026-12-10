@@ -30,15 +30,37 @@ def _as_float(v):
         return float(v.get("parsedValue", v.get("source", 0.0)))
     return float(v)
 
+def _has_samples(dat) -> bool:
+    return bool(dat) and bool(dat.get("total_pkt_count") or dat.get("missed_bin_count"))
+
+
 def _extract_hist_list(result, hist_key="rtt_histogram", packet_path="rx"):
-    """Yield (port, ch, cfg, dat) for each available histogram in one result entry."""
+    """Yield (label, cfg, dat) for each available histogram in one result entry.
+
+    Besides the combined histogram per port/channel, this yields the optional
+    stream-group breakdown (``stream_groups`` in the histogram config): one
+    histogram for the aggregate group and one per separately tracked stream.
+    """
     hist_map = result.get(hist_key, {}) or {}
-    for p_str, per_ch in hist_map.items():
-        for ch_str, h in (per_ch or {}).items():
-            cfg = (h or {}).get("config")
-            dat = ((h or {}).get("data") or {}).get(packet_path)
+    for p_str, per_ch in sorted(hist_map.items(), key=lambda kv: int(kv[0])):
+        for ch_str, h in sorted((per_ch or {}).items(), key=lambda kv: int(kv[0])):
+            h = h or {}
+            cfg = h.get("config")
+            dat = (h.get("data") or {}).get(packet_path)
+            port_label = f"Port {int(p_str)}/{int(ch_str)}"
+            breakdown = h.get("breakdown") or {}
             if cfg and dat:
-                yield int(p_str), int(ch_str), cfg, dat
+                yield (f"{port_label} (all streams)" if breakdown else port_label), cfg, dat
+            if not cfg:
+                continue
+            agg = (breakdown.get("aggregate") or {}).get(packet_path)
+            if _has_samples(agg):
+                yield f"{port_label} (aggregate group)", cfg, agg
+            per_stream = breakdown.get("per_stream") or {}
+            for app_id, path in sorted(per_stream.items(), key=lambda kv: int(kv[0])):
+                s_dat = (path or {}).get(packet_path)
+                if _has_samples(s_dat):
+                    yield f"{port_label} (stream {app_id})", cfg, s_dat
 
 def _plot_one_hist(ax, cfg, dat, y="probability", title_suffix="", metric_label="RTT"):
     num_bins = int(cfg.get("num_bins", 0))
@@ -64,17 +86,22 @@ def _plot_one_hist(ax, cfg, dat, y="probability", title_suffix="", metric_label=
         total = sum(counts)
         probs = [(c / total * 100.0) if total > 0 else 0.0 for c in counts]
 
-    # Convert bin edges from ns -> chosen unit
-    edges_ns = np.linspace(vmin_ns, vmax_ns, num_bins + 1)
+    # Convert bin edges from ns -> chosen unit. The controller uses an integer
+    # bin width of (max - min) // num_bins, so bins may end before max.
+    bin_width_ns = max(1, int(vmax_ns - vmin_ns) // num_bins)
+    edges_ns = vmin_ns + np.arange(num_bins + 1) * bin_width_ns
     edges = edges_ns / denom
     widths = np.diff(edges)
 
+    # Bar outlines would hide the fill when there are many narrow bins
+    bar_style = {"edgecolor": "black"} if num_bins <= 200 else {"linewidth": 0}
+
     if y == "count":
-        ax.bar(edges[:-1], counts, width=widths, align="edge", edgecolor="black")
+        ax.bar(edges[:-1], counts, width=widths, align="edge", **bar_style)
         ax.set_ylabel("Packets")
         ymax_for_labels = max(counts) if counts else 1.0
     else:
-        ax.bar(edges[:-1], probs, width=widths, align="edge", edgecolor="black")
+        ax.bar(edges[:-1], probs, width=widths, align="edge", **bar_style)
         ax.set_ylabel("Probability (%)")
         ymax_for_labels = max(probs) if probs else 1.0
 
@@ -197,7 +224,7 @@ def _plot_all_histograms(
                                              bottom=(1 - (res_idx + 1) / len(results)) + 0.01)
             axes = [[fig.add_subplot(gs[r, c]) for c in range(cols)] for r in range(rows)]
 
-        for k, (port, ch, cfg, dat) in enumerate(hists):
+        for k, (label, cfg, dat) in enumerate(hists):
             r = k // cols
             c = k % cols
             ax = axes[r][c]
@@ -206,7 +233,7 @@ def _plot_all_histograms(
                 cfg,
                 dat,
                 y=y,
-                title_suffix=f"Port {port}/{ch}",
+                title_suffix=label,
                 metric_label=metric_label,
             )
 

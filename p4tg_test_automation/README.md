@@ -32,7 +32,7 @@ python run.py --payload payloads/your_test.json \
    - `/time_statistics` → TX/RX rate, packet loss, out-of-order packets over time
    - `/statistics` → RTT and IAT histograms (IAT TX/RX)
 4. Saves plots under `results/`:
-    - `<payload_stem>_histogram_rtt.pdf` — RTT histograms
+    - `<payload_stem>_histogram_rtt.pdf` — RTT histograms (plus one panel per stream group if `stream_groups` is configured)
     - `<payload_stem>_histogram_iat_tx.pdf` — IAT TX histograms
     - `<payload_stem>_histogram_iat_rx.pdf` — IAT RX histograms
     - `<payload_stem>_rates.pdf` — time series of TX/RX rates
@@ -84,9 +84,12 @@ The `payloads/` folder contains some ready-to-run examples:
   - Each test generates 3 streams with 100 G, 50 G, and 100 G with mixed encapsulations
 - `3streams_120G_histogramConfig_30s`
   - Two tests back-to-back (15 s and 15 s)
-  - Sending more than line rate through a single port to cause packet loss
+  - Sending more than line rate through a single port to cause packet loss (needs Tofino 2: Tofino 1 caps the total rate at 100 Gbit/s)
   - 3 streams with different frame sizes to cause different RTTs
-  - Histogram config tailored to the expected RTT
+  - RTT and IAT histogram configs with percentiles on all ports
+    - Test 1: wide RTT histogram on RX port 1/0 (0–4096 ns, 4 ns bins) and fine-grained RTT histogram on RX port 2/0 (2048–3072 ns, 1 ns bins)
+    - Test 2: per-stream RTT histograms on RX port 2/0. `"stream_groups": {"aggregate": [], "separate": [1, 3]}` tracks streams 1 and 3 separately, in addition to the combined histogram
+  - All ranges are power-of-two aligned (bin width is a power of two, `min`/`max` are multiples of it), so each bin needs exactly one table entry
 - `rfc2544_10G_64_128`
   - RFC2544 API orchestration example
   - Port mapping `1/0 -> 2/0`
