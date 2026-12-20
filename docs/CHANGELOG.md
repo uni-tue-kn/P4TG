@@ -1,6 +1,9 @@
 # Changelog 
 
 ## Unreleased
+### Changes
+- Raised the Rust toolchain of the controller CI job from 1.91 to 1.100, matching the controller image. Current releases of printpdf's dependencies no longer build with 1.91.
+
 ### Bug fixes
 - Fix missing histogram config examples for test automation
 
